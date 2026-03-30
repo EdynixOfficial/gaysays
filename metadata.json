@@ -1,0 +1,5 @@
+{
+  "name": "Edynix-photo-to-video",
+  "description": "Automatically detect kills in Valorant gameplay and generate clips.",
+  "requestFramePermissions": []
+}

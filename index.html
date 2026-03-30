@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edynix - AI Game Editing</title>
+<link rel="icon" type="image/png" href="https://img.sanishtech.com/u/ba858fb681c5784a6b424d21a60fcd92.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+color:#fff;overflow-x:hidden;
+background-color:#000;
+position:relative;
+}
+
+/* Interactive Dots Background */
+#particles-js {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  background-color: #000;
+  pointer-events: none;
+}
+
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 60px;backdrop-filter:blur(20px);background:rgba(0,0,0,0.8);position:sticky;top:0;z-index:1000;border-bottom: 1px solid rgba(255,255,255,0.1);}
+nav .brand{display:flex;align-items:center;gap:12px;cursor:pointer;}
+nav .brand-name{font-weight:800;font-size:24px;color:#fff;letter-spacing:1px;text-transform:uppercase;}
+nav ul{list-style:none;display:flex;gap:30px;}
+nav ul li{cursor:pointer;transition:0.3s;font-weight:600;text-transform:uppercase;letter-spacing:1px;position:relative;}
+nav ul li::after{content:'';position:absolute;width:0;height:2px;bottom:-4px;left:0;background-color:#fff;transition:width 0.3s ease;}
+nav ul li:hover::after{width:100%;}
+
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 20px;transition:0.4s;position:relative;z-index:1;perspective:1000px;}
+h2{font-size:48px;font-weight:800;margin-bottom:20px;text-transform:uppercase;letter-spacing:2px;text-shadow: 0 0 20px rgba(255,255,255,0.3);}
+p{max-width:700px;margin-bottom:30px;opacity:0.8;line-height:1.8;font-size:16px;}
+
+button.primary-btn{padding:15px 40px;border:2px solid #fff;border-radius:0;background:transparent;color:#fff;font-size:16px;font-weight:700;text-transform:uppercase;letter-spacing:2px;cursor:pointer;transition:all 0.3s ease;position:relative;overflow:hidden;}
+button.primary-btn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:#fff;transition:all 0.3s ease;z-index:-1;}
+button.primary-btn:hover::before{left:0;}
+button.primary-btn:hover{color:#000;box-shadow:0 0 30px rgba(255,255,255,0.5);}
+
+.hidden{display:none !important;}
+
+/* ---- SCROLL ANIMATIONS ---- */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(100px) scale(0.85) rotateX(-25deg);
+  filter: blur(15px);
+  transition: opacity 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275), transform 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275), filter 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  will-change: opacity, transform, filter;
+  transform-origin: bottom center;
+}
+.animate-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1) rotateX(0deg);
+  filter: blur(0px);
+}
+
+/* Delay for staggered animations */
+.delay-100 { transition-delay: 100ms; }
+.delay-200 { transition-delay: 200ms; }
+.delay-300 { transition-delay: 300ms; }
+.delay-400 { transition-delay: 400ms; }
+
+/* ---- GAME SELECTION ---- */
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;width:80%;max-width:1000px;margin-top:40px;}
+.game-card{background:rgba(255,255,255,0.02);backdrop-filter:blur(10px);padding:40px 20px;border-radius:0;cursor:pointer;transition:all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);border:1px solid rgba(255,255,255,0.2);position:relative;overflow:hidden;}
+.game-card::before{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);transform:translateX(-100%);transition:transform 0.6s ease;}
+.game-card:hover::before{transform:translateX(100%);}
+.game-card:hover{transform:translateY(-10px) scale(1.02);background:rgba(255,255,255,0.05);border-color:#fff;box-shadow:0 15px 30px rgba(255,255,255,0.1);}
+.game-card .gc-name{font-size:20px;font-weight:800;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;color:#fff !important;}
+.game-card .gc-desc{font-size:13px;opacity:0.6;}
+
+.page-info-bar{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:50px;width:80%;max-width:900px;}
+.pib-item{background:transparent;border:1px solid rgba(255,255,255,0.3);border-radius:0;padding:20px 24px;font-size:14px;flex:1;min-width:180px;transition:0.3s;}
+.pib-item:hover{background:rgba(255,255,255,0.05);border-color:#fff;}
+.pib-item strong{display:block;font-size:18px;font-weight:800;margin-bottom:6px;text-transform:uppercase;color:#fff;}
+
+/* ---- USERNAME ---- */
+.username-card{background:rgba(0,0,0,0.6);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.2);border-radius:0;padding:50px 40px;max-width:480px;width:90%;margin-top:20px;}
+.username-card .uc-desc{font-size:15px;opacity:0.8;margin-bottom:24px;}
+input.custom-input{padding:16px 20px;width:100%;border-radius:0;border:1px solid rgba(255,255,255,0.3);margin-bottom:24px;outline:none;font-size:16px;background:transparent;color:white;transition:0.3s;}
+input.custom-input:focus{border-color:#fff;box-shadow:0 0 15px rgba(255,255,255,0.2);}
+input.custom-input::placeholder{color:rgba(255,255,255,0.3);}
+.mc-tip{margin-top:24px;font-size:13px;opacity:0.6;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;}
+
+/* ---- UPLOAD ---- */
+.upload-card{background:rgba(0,0,0,0.6);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.2);border-radius:0;padding:50px 40px;max-width:520px;width:90%;margin-top:20px;}
+.upload-zone{border:2px dashed rgba(255,255,255,0.4);border-radius:0;padding:50px 20px;margin-bottom:24px;cursor:pointer;transition:all 0.3s ease;background:transparent;}
+.upload-zone:hover{background:rgba(255,255,255,0.05);border-color:#fff;transform:scale(1.02);}
+.upload-zone .uz-icon{font-size:48px;margin-bottom:15px;}
+.upload-zone p{font-size:15px;opacity:0.8;margin-bottom:0;max-width:100%;}
+.upload-zone input[type="file"]{display:none;}
+.upload-meta{display:flex;gap:12px;justify-content:center;margin-bottom:24px;flex-wrap:wrap;}
+.upload-meta span{font-size:13px;background:transparent;border:1px solid rgba(255,255,255,0.3);border-radius:0;padding:8px 16px;opacity:0.8;font-weight:600;text-transform:uppercase;}
+.selected-file{background:rgba(255,255,255,0.1);border:1px solid #fff;border-radius:0;padding:12px 16px;font-size:14px;margin-bottom:20px;display:none;word-break:break-all;font-weight:600;}
+.progress-bar-wrap{width:100%;background:rgba(255,255,255,0.1);border-radius:0;height:10px;margin-top:24px;overflow:hidden;display:none;}
+.progress-bar{height:100%;width:0%;background:#fff;transition:width 0.3s ease;box-shadow:0 0 10px #fff;}
+.upload-tips{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:40px;width:80%;max-width:600px;}
+.upload-tip{background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:0;padding:20px;font-size:14px;flex:1;min-width:150px;transition:0.3s;}
+.upload-tip:hover{border-color:#fff;transform:translateY(-5px);}
+.upload-tip .ut-icon{font-size:24px;margin-bottom:10px;}
+.upload-tip p{font-size:13px;opacity:0.7;margin-bottom:0;max-width:100%;}
+
+/* ---- CONTACT ---- */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;width:80%;max-width:800px;margin:40px 0;}
+.contact-card{background:transparent;backdrop-filter:blur(15px);border:1px solid rgba(255,255,255,0.2);border-radius:0;padding:40px 24px;transition:all 0.3s ease;}
+.contact-card:hover{transform:translateY(-8px);border-color:#fff;box-shadow:0 10px 20px rgba(255,255,255,0.1);}
+.contact-card .cc-icon{font-size:36px;margin-bottom:16px;}
+.contact-card .cc-label{font-size:12px;opacity:0.6;margin-bottom:8px;text-transform:uppercase;letter-spacing:2px;font-weight:700;}
+.contact-card .cc-value{font-size:16px;font-weight:800;}
+.contact-note{background:transparent;border:1px solid rgba(255,255,255,0.3);border-radius:0;padding:24px 30px;max-width:600px;font-size:15px;opacity:0.8;margin-top:20px;font-style:italic;}
+.creators-row{display:flex;gap:30px;justify-content:center;flex-wrap:wrap;margin-top:50px;width:80%;max-width:700px;}
+.creator-card{background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:0;padding:30px;flex:1;min-width:200px;transition:0.3s;}
+.creator-card:hover{border-color:#fff;transform:scale(1.05);}
+.creator-card .cr-avatar{font-size:42px;margin-bottom:12px;}
+.creator-card .cr-name{font-size:18px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:#fff;}
+.creator-card .cr-role{font-size:13px;opacity:0.6;margin-top:6px;text-transform:uppercase;letter-spacing:1px;}
+
+/* ---- HOMEPAGE ---- */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;width:80%;max-width:1000px;margin:40px 0;}
+.feature-card{background:transparent;backdrop-filter:blur(15px);padding:40px 24px;border-radius:0;border:1px solid rgba(255,255,255,0.2);transition:all 0.3s ease;}
+.feature-card:hover{transform:translateY(-10px);border-color:#fff;box-shadow:0 15px 30px rgba(255,255,255,0.1);}
+.feature-card .icon{font-size:42px;margin-bottom:16px;}
+.feature-card h3{font-size:20px;font-weight:800;margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;color:#fff;}
+.feature-card p{font-size:15px;opacity:0.7;margin-bottom:0;max-width:100%;}
+.supported-games{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin:30px 0 40px 0;}
+.game-badge{padding:10px 24px;border-radius:0;background:transparent;border:1px solid rgba(255,255,255,0.3);font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:1px;transition:all 0.3s ease;}
+.game-badge:hover{background:#fff;color:#000;border-color:#fff;}
+.stats-row{display:flex;gap:50px;justify-content:center;flex-wrap:wrap;margin:30px 0 40px 0;}
+.stat-item{text-align:center;}
+.stat-item .num{font-size:48px;font-weight:800;color:#fff;text-shadow:0 0 15px rgba(255,255,255,0.5);}
+.stat-item .label{font-size:14px;font-weight:600;opacity:0.7;text-transform:uppercase;letter-spacing:2px;margin-top:4px;}
+.divider{width:80%;max-width:800px;height:1px;background:rgba(255,255,255,0.2);margin:20px 0 50px 0;}
+.how-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px;width:80%;max-width:1000px;margin:30px 0 40px 0;}
+.step{background:transparent;border:1px solid rgba(255,255,255,0.2);border-radius:0;padding:35px 24px;transition:all 0.3s ease;}
+.step:hover{border-color:#fff;transform:translateY(-8px);box-shadow:0 10px 20px rgba(255,255,255,0.1);}
+.step .step-num{font-size:36px;font-weight:800;color:#fff;margin-bottom:12px;opacity:0.5;}
+.step:hover .step-num{opacity:1;text-shadow:0 0 15px rgba(255,255,255,0.5);}
+.step h3{font-size:18px;font-weight:800;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;}
+.step p{font-size:14px;opacity:0.7;margin-bottom:0;max-width:100%;}
+
+footer{padding:30px;text-align:center;font-size:13px;opacity:0.6;font-weight:600;letter-spacing:1px;text-transform:uppercase;border-top:1px solid rgba(255,255,255,0.1);width:100%;background:#000;position:relative;z-index:1;}
+
+/* React Root Container */
+#root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 768px) {
+  nav {
+    flex-direction: column;
+    padding: 15px 20px;
+    gap: 15px;
+  }
+  nav ul {
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+</style>
+</head>
+<body>
+<!-- Particles.js Container -->
+<div id="particles-js"></div>
+
+  <nav id="mainNav">
+  <div class="brand" onclick="showHome()">
+    <img src="https://img.sanishtech.com/u/ba858fb681c5784a6b424d21a60fcd92.png"
+    style="width:36px;height:36px;border-radius:8px;margin-right:10px;" onerror="this.style.display='none'">
+    
+    <span class="brand-name">Edynix</span>
+  </div>
+
+  <ul>
+    <li onclick="showHome()">Home</li>
+    <li onclick="showEdynixAI()">EdynixAI</li>
+    <li onclick="showMoreTools()">XTRA TOOLS</li>
+    <li onclick="window.showClips()">Your Clips</li>
+    <li onclick="showContact()">Contact</li>
+    <li id="authContainer" class="relative">
+      <div id="authNavItem" onclick="window.showLoginModal()" class="cursor-pointer">Login</div>
+      <div id="userDropdown" class="hidden absolute right-0 top-full mt-2 bg-black border border-white/10 p-4 min-w-[150px] shadow-2xl z-[2000]">
+        <div id="displayUsername" class="font-bold mb-2 text-sm opacity-60"></div>
+        <button onclick="window.handleLogout()" class="w-full text-left text-red-500 hover:text-red-400 font-bold uppercase text-xs">Logout</button>
+      </div>
+    </li>
+  </ul>
+</nav>
+
+<!-- Coming Soon Modal -->
+<div id="comingSoonModal" class="hidden fixed inset-0 bg-black/95 flex items-center justify-center z-[4000] p-4 backdrop-blur-xl">
+  <div class="text-center space-y-8 max-w-2xl animate-on-scroll is-visible">
+    <div class="w-32 h-32 mx-auto border-4 border-white/20 flex items-center justify-center relative group">
+      <div class="absolute inset-0 bg-white/5 animate-pulse"></div>
+      <span class="text-5xl">🚀</span>
+    </div>
+    <div class="space-y-4">
+      <h2 class="text-6xl font-black uppercase tracking-tighter italic m-0">Coming Soon</h2>
+      <p class="text-gray-400 text-lg uppercase tracking-[0.3em] font-bold">The Zenith-Hybrid Core is currently undergoing final synchronization.</p>
+    </div>
+    <div class="flex flex-col items-center gap-6">
+      <div class="flex gap-4">
+        <div class="w-2 h-2 bg-white rounded-full animate-bounce"></div>
+        <div class="w-2 h-2 bg-white rounded-full animate-bounce delay-100"></div>
+        <div class="w-2 h-2 bg-white rounded-full animate-bounce delay-200"></div>
+      </div>
+      <button onclick="closeComingSoon()" class="px-12 py-4 border-2 border-white text-white font-black uppercase tracking-widest hover:bg-white hover:text-black transition-all">Return to Base</button>
+    </div>
+  </div>
+</div>
+
+<!-- Username Modal -->
+<div id="usernameModal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-[3000] p-4">
+  <div class="bg-black border border-white/10 p-8 max-w-md w-full space-y-6">
+    <h3 class="text-2xl font-black uppercase tracking-widest">Set Your Username</h3>
+    <p class="text-gray-400 text-sm">Choose a unique username to represent you on Edynix.</p>
+    <input type="text" id="usernameInput" placeholder="Enter username..." class="w-full bg-white/5 border border-white/10 p-4 font-bold uppercase tracking-widest focus:outline-none focus:border-white/40 transition-all">
+    <button onclick="window.saveUsername()" class="w-full py-4 bg-white text-black font-black uppercase tracking-widest hover:bg-gray-200 transition-all">Save Profile</button>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div id="loginModal" class="hidden fixed inset-0 bg-black/90 flex items-center justify-center z-[3000] p-4 backdrop-blur-md">
+  <div class="bg-black border border-white/10 p-8 max-w-md w-full space-y-6 relative">
+    <button onclick="window.closeLoginModal()" class="absolute top-4 right-4 text-gray-500 hover:text-white">✕</button>
+    <div class="text-center space-y-2">
+      <h3 id="loginModalTitle" class="text-3xl font-black uppercase tracking-tighter italic">Login to Edynix</h3>
+      <p id="loginModalDesc" class="text-gray-500 text-xs uppercase tracking-widest font-bold">Access your clips and AI tools</p>
+    </div>
+    
+    <div class="space-y-4">
+      <div class="space-y-1">
+        <label class="text-[10px] uppercase tracking-widest font-black text-gray-500">Email Address</label>
+        <input type="email" id="loginEmail" placeholder="email@example.com" class="w-full bg-white/5 border border-white/10 p-4 font-bold focus:outline-none focus:border-white/40 transition-all">
+      </div>
+      <div class="space-y-1">
+        <label class="text-[10px] uppercase tracking-widest font-black text-gray-500">Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" class="w-full bg-white/5 border border-white/10 p-4 font-bold focus:outline-none focus:border-white/40 transition-all">
+      </div>
+      
+      <button id="loginSubmitBtn" onclick="window.handleEmailAuth()" class="w-full py-4 bg-white text-black font-black uppercase tracking-widest hover:bg-gray-200 transition-all">Login</button>
+      
+      <div class="flex items-center gap-4">
+        <div class="flex-grow h-px bg-white/10"></div>
+        <span class="text-[10px] uppercase tracking-widest font-black text-gray-500">OR</span>
+        <div class="flex-grow h-px bg-white/10"></div>
+      </div>
+      
+      <button onclick="window.handleGoogleLogin()" class="w-full py-4 border border-white/10 hover:bg-white/5 font-black uppercase tracking-widest transition-all flex items-center justify-center gap-3">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5">
+        Continue with Google
+      </button>
+    </div>
+    
+    <p class="text-center text-[10px] uppercase tracking-widest font-black">
+      <span id="loginToggleText" class="text-gray-500">Don't have an account?</span>
+      <button id="loginToggleBtn" onclick="window.toggleAuthMode()" class="text-white hover:underline ml-2">Sign Up</button>
+    </p>
+  </div>
+</div>
+
+<!-- CLIPS SECTION -->
+<section id="clipsPage" class="hidden">
+  <h2 class="animate-on-scroll">Your Clips</h2>
+  <p class="animate-on-scroll delay-100">View and manage your saved highlights. Old clips are automatically deleted every 15 days.</p>
+  <div id="clipsList" class="games">
+    <!-- Clips will be populated here -->
+  </div>
+</section>
+
+<!-- HOME -->
+<section id="home">
+<h2 class="animate-on-scroll">Welcome to Edynix</h2>
+<p class="animate-on-scroll delay-100">
+Edynix is a professional AI-powered game editing platform created by 
+<strong>Supratik Shukla</strong> and <strong>Samarth Khandelwal</strong>, 
+14-year-old students passionate about AI, coding, and gaming.
+<br><br>
+We create cinematic AI highlights for your gameplay — fast, smart, and built for gamers.
+</p>
+
+<div class="stats-row animate-on-scroll delay-200">
+  <div class="stat-item"><div class="num">5+</div><div class="label">Supported Games</div></div>
+  <div class="stat-item"><div class="num">AI</div><div class="label">Powered Editing</div></div>
+  <div class="stat-item"><div class="num">100%</div><div class="label">Free to Use</div></div>
+</div>
+
+<button class="primary-btn animate-on-scroll delay-300" onclick="showGameSelection()">Start Editing</button>
+
+<div class="divider animate-on-scroll" style="margin-top:50px;"></div>
+
+<h2 class="animate-on-scroll" style="font-size:28px;">Supported Games</h2>
+<p class="animate-on-scroll delay-100" style="margin-bottom:16px;">Upload footage from your favourite titles and let our AI do the rest.</p>
+<div class="supported-games animate-on-scroll delay-200">
+  <div class="game-badge">Minecraft</div>
+  <div class="game-badge" style="cursor: pointer;" onclick="selectGame('Valorant')">Valorant</div>
+  <div class="game-badge" style="cursor: pointer;" onclick="selectGame('Free Fire')">Free Fire</div>
+  <div class="game-badge">Fortnite</div>
+  <div class="game-badge">COD Mobile</div>
+  <div class="game-badge" style="opacity:0.55;">+ More Coming Soon</div>
+</div>
+
+<div class="divider animate-on-scroll"></div>
+
+<h2 class="animate-on-scroll" style="font-size:28px;">What Makes Edynix Special</h2>
+<p class="animate-on-scroll delay-100" style="margin-bottom:10px;">We built Edynix to give every gamer a cinematic highlight reel — no editing skills needed.</p>
+<div class="features-grid animate-on-scroll delay-200">
+  <div class="feature-card"><div class="icon">🎬</div><h3>Cinematic Highlights</h3><p>Our AI auto-detects your best moments and compiles a movie-quality highlight reel.</p></div>
+  <div class="feature-card"><div class="icon">⚡</div><h3>Fast Processing</h3><p>Get your edited video ready in minutes, not hours. No powerful PC required.</p></div>
+  <div class="feature-card"><div class="icon">🎮</div><h3>Game-Aware AI</h3><p>The AI understands each game's context — kills, builds, clutches, and more.</p></div>
+  <div class="feature-card"><div class="icon">🆓</div><h3>Completely Free</h3><p>No subscriptions, no hidden fees. Edynix is built by gamers, for gamers.</p></div>
+</div>
+
+<div class="divider animate-on-scroll"></div>
+
+<h2 class="animate-on-scroll">Support Edynix</h2>
+<p class="animate-on-scroll delay-100">Help us buy a coffee! Your support keeps Edynix running and free for everyone.</p>
+<div class="animate-on-scroll delay-200 flex flex-col items-center gap-6 mt-8">
+  <div class="bg-white p-6 rounded-2xl shadow-[0_0_50px_rgba(255,255,255,0.1)]">
+    <img src="https://img.sanishtech.com/u/74f973dd9771f269702f83dce01dfd19.png" alt="UPI QR Code" class="w-64 h-64" referrerPolicy="no-referrer">
+  </div>
+  <div class="text-center space-y-2">
+    <p class="text-sm font-black uppercase tracking-[0.2em]">Scan to support via UPI</p>
+    <p class="text-[10px] opacity-50 uppercase tracking-widest font-bold">Every contribution helps us maintain the AI nodes</p>
+  </div>
+</div>
+
+<button class="primary-btn animate-on-scroll delay-300" onclick="showGameSelection()" style="margin-top:40px;">Get Started — It's Free</button>
+
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="hidden">
+<h2 class="animate-on-scroll">Contact Us</h2>
+<p class="animate-on-scroll delay-100">We're two passionate 14-year-old developers who love gaming and AI. Reach out anytime!</p>
+
+<div class="contact-grid animate-on-scroll delay-200">
+  <div class="contact-card">
+    <div class="cc-icon">💬</div>
+    <div class="cc-label">Discord</div>
+    <div class="cc-value">edynix.official</div>
+    <div class="cc-value" style="margin-top:6px;font-size:13px;opacity:0.75;"></div>
+  </div>
+  <div class="contact-card">
+    <div class="cc-icon">📱</div>
+    <div class="cc-label">Mobile</div>
+    <div class="cc-value">+91 8736023212</div>
+  </div>
+  <div class="contact-card">
+    <div class="cc-icon">📧</div>
+    <div class="cc-label">Email</div>
+    <div class="cc-value" style="font-size:13px;">contact@edynix.gg</div>
+  </div>
+</div>
+
+<div class="contact-note animate-on-scroll delay-300">
+  🚀 We typically respond within 24 hours. Whether you have feedback, a feature request, or just want to say hi — we'd love to hear from you!
+</div>
+
+<div class="creators-row animate-on-scroll delay-400">
+  <div class="creator-card">
+    <div class="cr-avatar">👨‍💻</div>
+    <div class="cr-name">Supratik Shukla</div>
+    <div class="cr-role">Founder · AI & Backend</div>
+  </div>
+  <div class="creator-card">
+    <div class="cr-avatar">🎮</div>
+    <div class="cr-name">Samarth Khandelwal</div>
+    <div class="cr-role">Co-Founder · Design & Frontend</div>
+  </div>
+</div>
+</section>
+
+<!-- MORE TOOLS -->
+<!-- EXTRA TOOLS -->
+<section id="moreTools" class="hidden">
+<h2 class="animate-on-scroll">XTRA TOOLS</h2>
+<p class="animate-on-scroll delay-100">AI-powered creative tools for content creators.</p>
+<div class="games">
+  <div class="game-card" onclick="openExtraTool('text-to-image')">
+    <div class="uz-icon" style="font-size: 42px; margin-bottom: 12px;">🎨</div>
+    <div class="gc-name">Text to Image</div>
+    <div class="gc-desc">Generate stunning AI images from prompts</div>
+  </div>
+  <div class="game-card" onclick="openExtraTool('thumbnail-maker')">
+    <div class="uz-icon" style="font-size: 42px; margin-bottom: 12px;">🖼️</div>
+    <div class="gc-name">Thumbnail Maker</div>
+    <div class="gc-desc">Design eye-catching video thumbnails</div>
+  </div>
+</div>
+</section>
+
+<!-- EDYNIX AI CONTAINER -->
+<div id="edynixAiContainer" class="hidden" style="width: 100%; min-height: 100vh;">
+  <div id="edynixAiRoot"></div>
+</div>
+
+<!-- EXTRA TOOLS APP CONTAINER -->
+<div id="extraToolsContainer" class="hidden" style="width: 100%; min-height: 100vh;">
+  <div id="extraToolsRoot"></div>
+</div>
+
+<!-- GAME SELECTION -->
+<section id="gamesPage" class="hidden">
+<h2>Select Your Game</h2>
+<p>Choose the game you recorded. Our AI tailors its editing style to match each game's vibe.</p>
+
+<div class="games">
+  <div class="game-card" onclick="selectGame('Minecraft')">
+    <div class="gc-name">Minecraft <span class="text-[10px] bg-white/10 px-2 py-0.5 rounded ml-1 opacity-60">BETA</span></div>
+    <div class="gc-desc">Builds, PvP & survival moments</div>
+  </div>
+  <div class="game-card" onclick="selectGame('Free Fire')">
+    <div class="gc-name">Free Fire</div>
+    <div class="gc-desc">Auto-detects kill icons & creates clips</div>
+  </div>
+  <div class="game-card" onclick="selectGame('Valorant')">
+    <div class="gc-name">Valorant</div>
+    <div class="gc-desc">Auto-detects kill banners & creates clips</div>
+  </div>
+  <div class="game-card" onclick="selectGame('Fortnite')">
+    <div class="gc-name">Fortnite</div>
+    <div class="gc-desc">Builds, edits & Victory Royales</div>
+  </div>
+  <div class="game-card" onclick="selectGame('COD Mobile')">
+    <div class="gc-name">COD Mobile</div>
+    <div class="gc-desc">Killstreaks & ranked moments</div>
+  </div>
+  <div class="game-card" onclick="selectGame('PUBG Mobile')">
+    <div class="gc-name">PUBG Mobile</div>
+    <div class="gc-desc">Chicken Dinners & tactical plays</div>
+  </div>
+</div>
+
+<div class="divider animate-on-scroll" style="margin-top:50px;"></div>
+
+<h2 class="animate-on-scroll" style="font-size:28px;">How It Works</h2>
+<p class="animate-on-scroll delay-100" style="margin-bottom:10px;">Three simple steps to your perfect highlight video.</p>
+<div class="how-steps animate-on-scroll delay-200">
+  <div class="step"><div class="step-num">01</div><h3>Pick Your Game</h3><p>Select from our list of supported titles. Minecraft players can also link their username.</p></div>
+  <div class="step"><div class="step-num">02</div><h3>Upload Gameplay</h3><p>Upload your raw gameplay footage directly from your device — any length works.</p></div>
+  <div class="step"><div class="step-num">03</div><h3>Download & Share</h3><p>Our AI edits your video and delivers a download-ready cinematic highlight in seconds.</p></div>
+</div>
+
+<div class="page-info-bar">
+  <div class="pib-item"><strong>⚡ Fast</strong>Editing done in minutes</div>
+  <div class="pib-item"><strong>🎬 Cinematic</strong>Movie-style effects auto-applied</div>
+  <div class="pib-item"><strong>🆓 Always Free</strong>No login or payment needed</div>
+</div>
+</section>
+
+<!-- USERNAME -->
+<section id="minecraftUsernamePage" class="hidden">
+<h2 id="usernameGameTitle">Minecraft Setup <span style="font-size: 12px; vertical-align: middle; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px; opacity: 0.6;">BETA</span></h2>
+<p id="usernameGameDesc">Link your Minecraft username so our AI can personalise your highlight with your skin and stats.</p>
+
+<div class="username-card">
+  <p class="uc-desc">Enter your username below to continue to the upload step.</p>
+  <input type="text" id="mcUsername" class="custom-input" placeholder="e.g. Steve123">
+  <button class="primary-btn" onclick="confirmUsername()" style="width:100%;">Continue →</button>
+  <div class="mc-tip">💡 Your username helps us detect your kills accurately and personalise your video.</div>
+</div>
+</section>
+
+<!-- AI CLIPPER APP CONTAINER -->
+<div id="clipperAppContainer" class="hidden" style="width: 100%; min-height: 100vh; padding-top: 20px;">
+  <div id="root"></div>
+</div>
+
+<footer id="mainFooter">
+© 2026 Edynix | AI Game Editing Platform by Supratik Shukla &amp; Samarth Khandelwal
+</footer>
+
+<script type="module" src="/src/auth-logic.ts"></script>
+
+<script>
+let selectedGame = "";
+let minecraftUsername = "";
+
+function showHome(){
+  hideAll();
+  document.getElementById("home").classList.remove("hidden");
+}
+
+function showContact(){
+  hideAll();
+  document.getElementById("contact").classList.remove("hidden");
+}
+
+function showGameSelection(){
+  hideAll();
+  document.getElementById("gamesPage").classList.remove("hidden");
+}
+
+function selectGame(game){
+  selectedGame = game;
+  if(game==="Minecraft"){
+    hideAll();
+    document.getElementById("usernameGameTitle").innerText = "Minecraft Setup";
+    document.getElementById("usernameGameDesc").innerText = "Link your Minecraft username so our AI can personalise your highlight and detect your kills accurately.";
+    document.getElementById("mcUsername").placeholder = "e.g. Steve123";
+    document.getElementById("minecraftUsernamePage").classList.remove("hidden");
+  }
+  else if(game==="Fortnite"){
+    hideAll();
+    document.getElementById("usernameGameTitle").innerText = "Fortnite Setup";
+    document.getElementById("usernameGameDesc").innerText = "Link your Fortnite username so our AI can detect your kills accurately.";
+    document.getElementById("mcUsername").placeholder = "e.g. Ninja";
+    document.getElementById("minecraftUsernamePage").classList.remove("hidden");
+  }
+  else {
+    window.selectedGame = game;
+    hideAll();
+    document.getElementById("mainNav").classList.add("hidden");
+    document.getElementById("mainFooter").classList.add("hidden");
+    document.getElementById("clipperAppContainer").classList.remove("hidden");
+  }
+}
+
+function confirmUsername(){
+  minecraftUsername = document.getElementById("mcUsername").value;
+  if(minecraftUsername===""){alert("Username is required for " + selectedGame + ".");return;}
+  hideAll();
+  
+  window.selectedGame = selectedGame;
+  window.playerUsername = minecraftUsername;
+  document.getElementById("mainNav").classList.add("hidden");
+  document.getElementById("mainFooter").classList.add("hidden");
+  document.getElementById("clipperAppContainer").classList.remove("hidden");
+}
+
+function showEdynixAI(){
+  hideAll();
+  document.getElementById("edynixAiContainer").classList.remove("hidden");
+}
+
+function showComingSoon(){
+  document.getElementById("comingSoonModal").classList.remove("hidden");
+}
+
+function closeComingSoon(){
+  document.getElementById("comingSoonModal").classList.add("hidden");
+}
+
+function showHowItWorks(){
+  showGameSelection();
+}
+
+function hideAll(){
+  ["home","contact","gamesPage","minecraftUsernamePage","clipperAppContainer", "moreTools", "extraToolsContainer", "clipsPage", "edynixAiContainer"].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.classList.add("hidden");
+  });
+  document.getElementById("mainNav").classList.remove("hidden");
+  document.getElementById("mainFooter").classList.remove("hidden");
+}
+
+function showMoreTools(){
+  hideAll();
+  document.getElementById("moreTools").classList.remove("hidden");
+}
+
+function openExtraTool(toolId){
+  window.activeExtraTool = toolId;
+  hideAll();
+  document.getElementById("extraToolsContainer").classList.remove("hidden");
+  // Dispatch event for React to pick up
+  window.dispatchEvent(new CustomEvent('open-extra-tool', { detail: toolId }));
+}
+
+// Intersection Observer for scroll animations
+document.addEventListener("DOMContentLoaded", () => {
+  const observerOptions = {
+    root: null,
+    rootMargin: '0px',
+    threshold: 0.15
+  };
+
+  const observer = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.animate-on-scroll').forEach(el => {
+    observer.observe(el);
+  });
+});
+
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'particles-js' || e.target.tagName === 'BODY' || e.target.tagName === 'HTML') {
+    if (window.pJSDom && window.pJSDom[0]) {
+      window.pJSDom[0].pJS.fn.modes.pushParticles(4);
+    }
+  }
+});
+</script>
+
+<!-- Load Particles.js -->
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+  particlesJS("particles-js", {
+    "particles": {
+      "number": {
+        "value": 80,
+        "density": {
+          "enable": true,
+          "value_area": 800
+        }
+      },
+      "color": {
+        "value": "#ffffff"
+      },
+      "shape": {
+        "type": "circle",
+        "stroke": {
+          "width": 0,
+          "color": "#000000"
+        }
+      },
+      "opacity": {
+        "value": 0.5,
+        "random": false,
+        "anim": {
+          "enable": false,
+          "speed": 1,
+          "opacity_min": 0.1,
+          "sync": false
+        }
+      },
+      "size": {
+        "value": 3,
+        "random": true,
+        "anim": {
+          "enable": false,
+          "speed": 40,
+          "size_min": 0.1,
+          "sync": false
+        }
+      },
+      "line_linked": {
+        "enable": true,
+        "distance": 150,
+        "color": "#ffffff",
+        "opacity": 0.4,
+        "width": 1
+      },
+      "move": {
+        "enable": true,
+        "speed": 6,
+        "direction": "none",
+        "random": false,
+        "straight": false,
+        "out_mode": "out",
+        "bounce": false,
+        "attract": {
+          "enable": false,
+          "rotateX": 600,
+          "rotateY": 1200
+        }
+      }
+    },
+    "interactivity": {
+      "detect_on": "window",
+      "events": {
+        "onhover": {
+          "enable": true,
+          "mode": "grab"
+        },
+        "onclick": {
+          "enable": false,
+          "mode": "push"
+        },
+        "resize": true
+      },
+      "modes": {
+        "grab": {
+          "distance": 140,
+          "line_linked": {
+            "opacity": 1
+          }
+        },
+        "bubble": {
+          "distance": 400,
+          "size": 40,
+          "duration": 2,
+          "opacity": 8,
+          "speed": 3
+        },
+        "repulse": {
+          "distance": 200,
+          "duration": 0.4
+        },
+        "push": {
+          "particles_nb": 4
+        },
+        "remove": {
+          "particles_nb": 2
+        }
+      }
+    },
+    "retina_detect": true
+  });
+</script>
+
+<!-- Load the React App -->
+<script type="module" src="/src/main.tsx"></script>
+
+</body>
+</html>
+

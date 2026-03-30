@@ -1,0 +1,42 @@
+{
+  "entities": {
+    "users": {
+      "title": "User Profile",
+      "description": "Stores user profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "username": { "type": "string", "description": "Display name" },
+        "email": { "type": "string", "format": "email", "description": "User email" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Account creation date" }
+      },
+      "required": ["uid", "username", "email"]
+    },
+    "clips": {
+      "title": "Game Clip",
+      "description": "Stores metadata for saved game clips",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique clip ID" },
+        "userId": { "type": "string", "description": "Owner UID" },
+        "name": { "type": "string", "description": "Clip title" },
+        "downloadUrl": { "type": "string", "description": "URL to download the clip" },
+        "thumbnail": { "type": "string", "description": "URL to clip thumbnail" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Save date" },
+        "game": { "type": "string", "description": "Game name" },
+        "label": { "type": "string", "description": "AI detected event label" }
+      },
+      "required": ["id", "userId", "name", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "User profile documents"
+    },
+    "/clips/{clipId}": {
+      "schema": "clips",
+      "description": "Saved game clips"
+    }
+  }
+}
